@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Orb Watch — PoE 2 Divine &amp; Exalted prices</title>
+<style>
+  :root {
+    color-scheme: light;
+    --plane: #f9f9f9;
+    --surface: #ffffff;
+    --text: #191919;
+    --text-2: #666666;
+    --grid: #e7e7e7;
+    --axis: #c2c2c2;
+    --border: rgba(11, 11, 11, 0.10);
+    --wash: rgba(11, 11, 11, 0.05);
+    --series-divine: #257de0;
+    --series-exalted: #f47230;
+    --good: #0aac23;
+    --good-text: #006c10;
+    --warning: #fbb315;
+    --serious: #f18a59;
+    --focus: #257de0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --plane: #0b0b0b;
+      --surface: #191919;
+      --text: #efefef;
+      --text-2: #9c9c9c;
+      --grid: #303030;
+      --axis: #474747;
+      --border: rgba(255, 255, 255, 0.10);
+      --wash: rgba(255, 255, 255, 0.07);
+      --series-divine: #338ced;
+      --series-exalted: #e76624;
+      --good-text: #53c556;
+      --focus: #338ced;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--plane);
+    color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 1040px; margin: 0 auto; padding: 28px 20px 48px; }
+  h1 { font-size: 22px; line-height: 1.2; margin: 0; font-weight: 650; }
+  h2 { font-size: 15px; margin: 0; font-weight: 600; }
+  p { margin: 0; }
+  a { color: inherit; }
+  .muted { color: var(--text-2); }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; }
+  .sub { color: var(--text-2); margin-top: 4px; }
+  .stale { color: var(--text); font-weight: 600; }
+
+  .filters { display: flex; align-items: center; gap: 6px; margin: 22px 0 12px; }
+  .filters span { color: var(--text-2); margin-right: 4px; font-size: 13px; }
+  .filters button {
+    font: inherit; font-size: 13px; color: var(--text-2);
+    background: transparent; border: 1px solid var(--border); border-radius: 999px;
+    padding: 4px 12px; cursor: pointer;
+  }
+  .filters button:hover { background: var(--wash); }
+  .filters button[aria-pressed="true"] { color: var(--text); border-color: var(--text-2); font-weight: 600; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; transition: opacity .2s; }
+  .cards.loading { opacity: .55; }
+  @media (max-width: 760px) { .cards { grid-template-columns: minmax(0, 1fr); } }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; min-width: 0; }
+  .card-head { display: flex; align-items: center; gap: 8px; }
+  .key { width: 14px; height: 3px; border-radius: 2px; flex: none; }
+  .hero { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; }
+  .hero b { font-size: 40px; line-height: 1.1; font-weight: 650; letter-spacing: -0.01em; }
+
+  .verdict { margin-top: 14px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 11px 4px 9px; border-radius: 999px;
+    font-weight: 600; font-size: 14px; border: 1px solid var(--border);
+  }
+  .badge i { font-style: normal; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; line-height: 1; color: #fff; background: var(--text-2); }
+  .badge.good i { background: var(--good); }
+  .badge.warning i { background: var(--warning); color: #0b0b0b; }
+  .badge.serious i { background: var(--serious); color: #0b0b0b; }
+  .verdict p { margin-top: 8px; color: var(--text-2); min-height: 3em; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 16px 0 6px; padding: 12px 0; border-top: 1px solid var(--grid); border-bottom: 1px solid var(--grid); }
+  .stats div { min-width: 0; }
+  .stats dt { font-size: 12px; color: var(--text-2); }
+  .stats dd { margin: 0; font-weight: 600; white-space: nowrap; }
+  dl { margin: 0; }
+
+  .chart { position: relative; margin-top: 10px; }
+  .chart svg { display: block; width: 100%; height: 220px; overflow: visible; touch-action: pan-y; border-radius: 6px; }
+  .chart text { font: 11px system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--text-2); font-variant-numeric: tabular-nums; }
+  .chart .empty { position: absolute; inset: auto 0 40px 48px; text-align: center; color: var(--text-2); font-size: 13px; pointer-events: none; }
+  .tip {
+    position: absolute; top: 0; left: 0; pointer-events: none; white-space: nowrap;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .18); padding: 6px 10px; font-size: 12px; z-index: 2;
+  }
+  .tip b { display: block; font-size: 14px; color: var(--text); }
+  .tip span { color: var(--text-2); }
+  .tip[hidden] { display: none; }
+
+  .target { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--text-2); }
+  .target input {
+    font: inherit; width: 84px; padding: 4px 8px; border-radius: 8px;
+    border: 1px solid var(--axis); background: var(--surface); color: var(--text);
+  }
+  .target .dollar { margin-right: -4px; }
+
+  section.more { margin-top: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px; }
+  section.more h2 { margin-bottom: 6px; }
+  section.more p + p { margin-top: 8px; }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; font-weight: 600; }
+  .table-wrap { overflow-x: auto; margin-top: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 6px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--text-2); font-weight: 500; }
+  .error { margin-top: 20px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Orb Watch</h1>
+      <p class="sub" id="sub">Path of Exile 2 currency prices</p>
+    </div>
+    <p class="muted" id="checked" aria-live="polite"></p>
+  </header>
+
+  <div class="filters" role="group" aria-label="Chart time range">
+    <span>Show</span>
+    <button type="button" data-range="48h">48 hours</button>
+    <button type="button" data-range="7d">7 days</button>
+    <button type="button" data-range="30d">30 days</button>
+    <button type="button" data-range="all">All</button>
+  </div>
+
+  <div class="cards loading" id="cards"></div>
+  <div class="error" id="error" hidden></div>
+
+  <section class="more">
+    <h2>How the call is made</h2>
+    <p class="muted">Every hour this page's tracker records the store's list price for the current league. <strong>Still dropping</strong> means the price has fallen more than 2% a day lately, so waiting is still paying off. <strong>Leveled off</strong> means it has moved less than 2% a day for three days. <strong>Climbing</strong> means it's rising more than 2% a day. A target you set here is saved in this browser only.</p>
+    <p class="muted" id="ratio"></p>
+    <p class="muted" id="note"></p>
+    <details>
+      <summary>Daily price table</summary>
+      <div class="table-wrap"><table id="table"></table></div>
+    </details>
+  </section>
+</main>
+
+<script type="module">
+import { analyze, seriesFor, ORBS, money, pct, HOUR, DAY } from './signals.mjs';
+
+const RANGES = { '48h': 2 * DAY, '7d': 7 * DAY, '30d': 30 * DAY, all: Infinity };
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+const svgEl = (tag, attrs = {}) => {
+  const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  return n;
+};
+const store = {
+  get(k) { try { return localStorage.getItem('orbwatch.' + k); } catch { return null; } },
+  set(k, v) { try { v == null ? localStorage.removeItem('orbwatch.' + k) : localStorage.setItem('orbwatch.' + k, v); } catch { /* fine without it */ } },
+};
+
+let history = null, config = {};
+let range = RANGES[store.get('range')] ? store.get('range') : '7d';
+const cards = {};
+
+const dayFmt = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
+const hourFmt = new Intl.DateTimeFormat(undefined, { hour: 'numeric' });
+const fullFmt = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+function ago(ms) {
+  const m = Math.round(ms / 60000);
+  if (m < 1) return 'just now';
+  if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60);
+  if (h < 48) return `${h} hour${h === 1 ? '' : 's'} ago`;
+  return `${Math.round(h / 24)} days ago`;
+}
+
+function targetFor(orb) {
+  const mine = parseFloat(store.get('target.' + orb.key));
+  if (mine > 0) return mine;
+  const shared = config.targets?.[orb.key];
+  return shared > 0 ? shared : null;
+}
+
+// --- verdict ----------------------------------------------------------------
+
+function verdict(a, orb, target) {
+  const low = `${money(a.low.p)} on ${dayFmt.format(a.low.t)}`;
+  let badge, text;
+  if (a.state === 'collecting') {
+    badge = ['', '…', 'Too early to call'];
+    text = `Tracking started ${fullFmt.format(a.first.t)}. It can call a drop after one day of prices and a floor after three.`;
+  } else if (a.state === 'falling') {
+    const week = a.now.p * Math.pow(1 + a.ratePerDay, 7);
+    badge = ['warning', '↓', 'Still dropping — wait'];
+    text = `Falling about ${pct(-a.ratePerDay).replace('+', '')} a day. If that pace held, it would be near ${money(week)} ${orb.unitLabel} in a week.`;
+  } else if (a.state === 'flat') {
+    badge = ['good', '✓', 'Leveled off — fair time to buy'];
+    text = `Moved less than 2% a day over the last 3 days${a.atLow ? ', and it is at the lowest price tracked' : `. The tracked low was ${low}`}. Waiting isn't saving much right now.`;
+  } else {
+    badge = ['serious', '↑', 'Climbing'];
+    text = `Up about ${pct(a.ratePerDay).replace('+', '')} a day over the last 3 days. The tracked low was ${low}.`;
+  }
+  if (a.targetHit) {
+    badge = ['good', '★', 'Under your target'];
+    text = `At or below your ${money(target)} target. ` + text;
+  }
+  return { badge, text };
+}
+
+// --- chart ------------------------------------------------------------------
+
+function niceTicks(min, max, count) {
+  const span = max - min || Math.abs(max) * 0.1 || 1;
+  const raw = span / count;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => span / s <= count) || 10 * mag;
+  const out = [];
+  for (let v = Math.ceil(min / step) * step; v <= max + step * 1e-6; v += step) out.push(+v.toFixed(10));
+  return out;
+}
+
+function drawChart(card, series, target) {
+  const { svg, tip, empty } = card;
+  const W = Math.max(280, svg.clientWidth || 480), H = 220;
+  const m = { t: 10, r: 14, b: 26, l: 48 };
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.replaceChildren();
+  tip.hidden = true;
+
+  // Slice to the chosen range; carry the price in force at the range start.
+  const last = series[series.length - 1];
+  const from = RANGES[range] === Infinity ? series[0].t : Math.max(series[0].t, last.t - RANGES[range]);
+  const shown = series.filter((pt) => pt.t >= from);
+  const before = series.filter((pt) => pt.t < from).pop();
+  if (before) shown.unshift({ t: from, p: before.p });
+
+  const single = shown.length < 2;
+  empty.hidden = !single;
+  const t0 = single ? last.t - 12 * HOUR : shown[0].t;
+  const t1 = single ? last.t + 12 * HOUR : last.t;
+
+  let lo = Math.min(...shown.map((pt) => pt.p)), hi = Math.max(...shown.map((pt) => pt.p));
+  const showTarget = target && target >= lo * 0.4 && target <= hi * 1.6;
+  if (showTarget) { lo = Math.min(lo, target); hi = Math.max(hi, target); }
+  const pad = (hi - lo) * 0.12 || hi * 0.06;
+  lo = Math.max(0, lo - pad); hi += pad;
+
+  const x = (t) => m.l + ((t - t0) / (t1 - t0)) * (W - m.l - m.r);
+  const y = (p) => m.t + (1 - (p - lo) / (hi - lo)) * (H - m.t - m.b);
+
+  // Grid and y labels.
+  for (const v of niceTicks(lo, hi, 5)) {
+    svg.append(svgEl('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: 'var(--grid)', 'stroke-width': 1 }));
+    const label = svgEl('text', { x: m.l - 8, y: y(v) + 4, 'text-anchor': 'end' });
+    label.textContent = money(v);
+    svg.append(label);
+  }
+  svg.append(svgEl('line', { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: 'var(--axis)', 'stroke-width': 1 }));
+
+  // X labels: hours for short spans, dates otherwise.
+  const span = t1 - t0;
+  const nTicks = Math.max(2, Math.min(6, Math.floor((W - m.l - m.r) / 64)));
+  const byHour = span <= 2.5 * DAY;
+  const stepMs = byHour
+    ? [1, 2, 3, 6, 12, 24].map((h) => h * HOUR).find((s) => span / s <= nTicks) || DAY
+    : [1, 2, 3, 5, 7, 14, 30].map((d) => d * DAY).find((s) => span / s <= nTicks) || 30 * DAY;
+  const start = new Date(t0);
+  if (byHour) start.setMinutes(0, 0, 0); else start.setHours(0, 0, 0, 0);
+  for (let t = start.getTime(); t <= t1; t += stepMs) {
+    if (t < t0) continue;
+    const d = new Date(t);
+    const label = svgEl('text', { x: x(t), y: H - 8, 'text-anchor': 'middle' });
+    label.textContent = byHour && d.getHours() !== 0 ? hourFmt.format(d) : dayFmt.format(d);
+    svg.append(label);
+  }
+
+  // Target line.
+  if (showTarget) {
+    svg.append(svgEl('line', { x1: m.l, x2: W - m.r, y1: y(target), y2: y(target), stroke: 'var(--text-2)', 'stroke-width': 1, 'stroke-dasharray': '4 4' }));
+    const label = svgEl('text', { x: W - m.r, y: y(target) - 5, 'text-anchor': 'end' });
+    label.textContent = `Target ${money(target)}`;
+    svg.append(label);
+  }
+
+  // The price line: stepped, because a list price holds until it is changed.
+  if (!single) {
+    let d = `M${x(shown[0].t).toFixed(1)},${y(shown[0].p).toFixed(1)}`;
+    for (let i = 1; i < shown.length; i++) d += `H${x(shown[i].t).toFixed(1)}V${y(shown[i].p).toFixed(1)}`;
+    svg.append(svgEl('path', { d, fill: 'none', stroke: card.color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+  }
+  svg.append(svgEl('circle', { cx: x(last.t), cy: y(last.p), r: 4.5, fill: card.color, stroke: 'var(--surface)', 'stroke-width': 2 }));
+
+  // Hover layer: crosshair snaps to the nearest recorded check.
+  const cross = svgEl('line', { y1: m.t, y2: H - m.b, stroke: 'var(--axis)', 'stroke-width': 1, visibility: 'hidden' });
+  const dot = svgEl('circle', { r: 4.5, fill: card.color, stroke: 'var(--surface)', 'stroke-width': 2, visibility: 'hidden' });
+  svg.append(cross, dot);
+
+  let idx = -1;
+  const show = (i) => {
+    idx = Math.max(0, Math.min(shown.length - 1, i));
+    const pt = shown[idx];
+    const px = x(pt.t), py = y(pt.p);
+    cross.setAttribute('x1', px); cross.setAttribute('x2', px); cross.setAttribute('visibility', 'visible');
+    dot.setAttribute('cx', px); dot.setAttribute('cy', py); dot.setAttribute('visibility', 'visible');
+    tip.replaceChildren(el('b', '', `${money(pt.p)} ${card.orb.unitLabel}`), el('span', '', fullFmt.format(pt.t)));
+    tip.hidden = false;
+    const scale = svg.clientWidth / W;
+    const tw = tip.offsetWidth;
+    let left = px * scale + 12;
+    if (left + tw > svg.clientWidth) left = px * scale - tw - 12;
+    tip.style.transform = `translate(${Math.max(0, left)}px, ${Math.max(0, py * (svg.clientHeight / H) - 48)}px)`;
+  };
+  const hide = () => { idx = -1; tip.hidden = true; cross.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); };
+
+  svg.onpointermove = (e) => {
+    const box = svg.getBoundingClientRect();
+    const t = t0 + (((e.clientX - box.left) / box.width) * W - m.l) / (W - m.l - m.r) * (t1 - t0);
+    let best = 0;
+    for (let i = 1; i < shown.length; i++) if (Math.abs(shown[i].t - t) < Math.abs(shown[best].t - t)) best = i;
+    show(best);
+  };
+  svg.onpointerleave = hide;
+  svg.onblur = hide;
+  svg.onfocus = () => show(shown.length - 1);
+  svg.onkeydown = (e) => {
+    if (e.key === 'ArrowLeft') { show((idx < 0 ? shown.length : idx) - 1); e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { show(idx + 1); e.preventDefault(); }
+    else if (e.key === 'Escape') hide();
+  };
+  svg.setAttribute('aria-label', `${card.orb.name} price, ${dayFmt.format(t0)} to ${dayFmt.format(t1)}: now ${money(last.p)} ${card.orb.unitLabel}, low ${money(Math.min(...shown.map((p) => p.p)))}, high ${money(Math.max(...shown.map((p) => p.p)))}. Use the arrow keys to step through checks.`);
+}
+
+// --- cards ------------------------------------------------------------------
+
+function buildCard(orb) {
+  const root = el('article', 'card');
+  const head = el('div', 'card-head');
+  const key = el('span', 'key');
+  const color = `var(--series-${orb.key})`;
+  key.style.background = color;
+  head.append(key, el('h2', '', orb.name));
+
+  const hero = el('div', 'hero');
+  const price = el('b', '', '—');
+  hero.append(price, el('span', 'muted', orb.unitLabel));
+
+  const v = el('div', 'verdict');
+  const badge = el('span', 'badge');
+  const icon = el('i'); icon.setAttribute('aria-hidden', 'true');
+  const badgeText = el('span');
+  badge.append(icon, badgeText);
+  const vText = el('p');
+  v.append(badge, vText);
+
+  const stats = el('dl', 'stats');
+  const stat = {};
+  for (const [k, label] of [['d24', '24 hours'], ['d7', '7 days'], ['high', 'Tracked high'], ['low', 'Tracked low']]) {
+    const box = el('div');
+    stat[k] = el('dd', '', '—');
+    box.append(el('dt', '', label), stat[k]);
+    stats.append(box);
+  }
+
+  const chart = el('div', 'chart');
+  const svg = svgEl('svg', { role: 'img', tabindex: '0', preserveAspectRatio: 'none' });
+  const tip = el('div', 'tip'); tip.hidden = true;
+  const empty = el('div', 'empty', 'The chart fills in as hourly checks come in.'); empty.hidden = true;
+  chart.append(svg, tip, empty);
+
+  const tgt = el('label', 'target');
+  const input = el('input');
+  Object.assign(input, { type: 'number', min: '0', step: '0.01', inputMode: 'decimal', placeholder: 'none' });
+  input.setAttribute('aria-label', `My target price for ${orb.name}, ${orb.unitLabel}`);
+  const mine = parseFloat(store.get('target.' + orb.key));
+  if (mine > 0) input.value = mine;
+  input.addEventListener('input', () => {
+    const n = parseFloat(input.value);
+    store.set('target.' + orb.key, n > 0 ? String(n) : null);
+    render();
+  });
+  tgt.append(el('span', '', 'Flag it at or under'), el('span', 'dollar', '$'), input, el('span', '', orb.unitLabel));
+
+  root.append(head, hero, v, stats, chart, tgt);
+  return { orb, root, color, price, badge, icon, badgeText, vText, stat, svg, tip, empty, input };
+}
+
+function arrow(v) { return v == null ? '' : v > 0.0005 ? '▲ ' : v < -0.0005 ? '▼ ' : ''; }
+
+function render() {
+  if (!history) return;
+  for (const orb of ORBS) {
+    const card = cards[orb.key];
+    const series = seriesFor(history, orb);
+    if (!series.length) { card.vText.textContent = 'No prices recorded yet.'; continue; }
+    const target = targetFor(orb);
+    const a = analyze(series, target);
+    const v = verdict(a, orb, target);
+
+    card.price.textContent = money(a.now.p);
+    card.badge.className = 'badge ' + v.badge[0];
+    card.icon.textContent = v.badge[1];
+    card.badgeText.textContent = v.badge[2];
+    card.vText.textContent = v.text;
+    card.stat.d24.textContent = a.d24 == null ? '—' : arrow(a.d24) + pct(a.d24).replace(/^[+−]/, '');
+    card.stat.d7.textContent = a.d7 == null ? '—' : arrow(a.d7) + pct(a.d7).replace(/^[+−]/, '');
+    card.stat.high.textContent = money(a.peak.p);
+    card.stat.low.textContent = money(a.low.p);
+    if (!card.input.value && config.targets?.[orb.key] > 0) card.input.placeholder = String(config.targets[orb.key]);
+    drawChart(card, series, target);
+  }
+
+  const pts = history.points || [];
+  const last = pts[pts.length - 1];
+  if (last) {
+    const age = Date.now() - Date.parse(last.t);
+    const checked = $('checked');
+    checked.textContent = age > 3 * HOUR
+      ? `Last check was ${ago(age)} — the tracker may be stuck.`
+      : `Checked ${ago(age)}`;
+    checked.className = age > 3 * HOUR ? 'stale' : 'muted';
+    if (last.divine > 0 && last.exalted > 0) {
+      $('ratio').textContent = `At these prices one Divine costs the same as about ${Math.round(last.divine / last.exalted)} Exalted.`;
+    }
+  }
+
+  const sub = $('sub');
+  sub.replaceChildren(document.createTextNode(`Path of Exile 2${history.league ? ' · ' + history.league : ''} · list price at `));
+  const link = el('a', '', 'timesaver.gg');
+  link.href = /^https:\/\/timesaver\.gg\//.test(history.source || '') ? history.source : 'https://timesaver.gg/poe-2';
+  link.target = '_blank'; link.rel = 'noopener';
+  sub.append(link);
+  $('note').textContent = config.note || '';
+
+  renderTable();
+  for (const b of document.querySelectorAll('.filters button')) b.setAttribute('aria-pressed', String(b.dataset.range === range));
+}
+
+function renderTable() {
+  const byDay = new Map();
+  for (const pt of history.points || []) {
+    const d = new Date(Date.parse(pt.t));
+    const k = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    if (!byDay.has(k)) byDay.set(k, []);
+    byDay.get(k).push(pt);
+  }
+  const table = $('table');
+  const head = el('tr');
+  for (const h of ['Day', 'Divine, last', 'Divine, low – high', 'Exalted per 100, last', 'Exalted per 100, low – high', 'Checks']) head.append(el('th', '', h));
+  const thead = el('thead'); thead.append(head);
+  const tbody = el('tbody');
+  for (const [k, pts] of [...byDay].sort((a, b) => b[0] - a[0])) {
+    const tr = el('tr');
+    const cols = [dayFmt.format(k)];
+    for (const orb of ORBS) {
+      const vals = pts.map((p) => p[orb.key] * orb.unit).filter(Number.isFinite);
+      cols.push(money(vals[vals.length - 1]), vals.length ? `${money(Math.min(...vals))} – ${money(Math.max(...vals))}` : '—');
+    }
+    cols.push(String(pts.length));
+    for (const c of cols) tr.append(el('td', '', c));
+    tbody.append(tr);
+  }
+  table.replaceChildren(thead, tbody);
+}
+
+async function load() {
+  const cardsEl = $('cards');
+  cardsEl.classList.add('loading');
+  try {
+    const bust = '?t=' + Math.floor(Date.now() / 60000);
+    const [h, c] = await Promise.all([
+      fetch('data/history.json' + bust, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error('history ' + r.status); return r.json(); }),
+      fetch('config.json' + bust, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
+    ]);
+    history = h; config = c;
+    $('error').hidden = true;
+    render();
+  } catch (err) {
+    if (!history) {
+      $('error').hidden = false;
+      $('error').textContent = 'Could not load the price history. Try reloading in a minute.';
+    }
+  } finally {
+    cardsEl.classList.remove('loading');
+  }
+}
+
+for (const orb of ORBS) {
+  cards[orb.key] = buildCard(orb);
+  $('cards').append(cards[orb.key].root);
+}
+for (const b of document.querySelectorAll('.filters button')) {
+  b.addEventListener('click', () => { range = b.dataset.range; store.set('range', range); render(); });
+}
+new ResizeObserver(() => render()).observe($('cards'));
+setInterval(render, 60000);       // keeps "checked 12 min ago" honest
+setInterval(load, 10 * 60000);    // picks up new hourly points
+load();
+</script>
+</body>
+</html>
