@@ -1,1 +1,8 @@
-{}
+{
+  "divine": {
+    "state": "collecting"
+  },
+  "exalted": {
+    "state": "collecting"
+  }
+}
