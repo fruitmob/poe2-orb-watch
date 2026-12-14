@@ -46,6 +46,8 @@ Optional. Create a webhook in a Discord channel (Channel settings → Integratio
 
 Messages go out when a price reaches a target in `config.json`, drops 10% or more in 24 hours (once a day at most), or levels off after falling.
 
+The exchange scanner posts to the same webhook when an item becomes a **Buy**: its name, the expected gain, what to buy with, and the order to post. The first scan after the webhook is added lists the current buys. An item that drops off the list and comes back within 12 hours is not announced twice (`scanner.realertHours` in `config.json`), and `scanner.alerts: false` turns these messages off. What has been announced is kept in `data/scan-alerts.json`. If Discord refuses a message, the next scan sends it again.
+
 ## Run it by hand
 
 ```

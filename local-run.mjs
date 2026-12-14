@@ -88,7 +88,7 @@ try {
   // The exchange scan is a separate job: a failure there is logged but does not
   // stop the price point from being pushed.
   try {
-    const out = run(process.execPath, ['scan.mjs'], process.env, 300000);
+    const out = run(process.execPath, ['scan.mjs'], envWithDotfile(), 300000);
     steps.push(out.split('\n').filter(Boolean).pop() || 'scanned');
   } catch (err) {
     steps.push(`scan failed: ${firstLine(err)}`);
