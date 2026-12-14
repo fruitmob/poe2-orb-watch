@@ -58,6 +58,14 @@
   .sub { color: var(--text-2); margin-top: 4px; }
   .stale { color: var(--text); font-weight: 600; }
 
+  nav { display: flex; gap: 6px; margin: 18px 0 0; }
+  nav a {
+    font-size: 13px; color: var(--text-2); text-decoration: none;
+    border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px;
+  }
+  nav a:hover { background: var(--wash); }
+  nav a[aria-current="page"] { color: var(--text); border-color: var(--text-2); font-weight: 600; }
+
   .filters { display: flex; align-items: center; gap: 6px; margin: 22px 0 12px; }
   .filters span { color: var(--text-2); margin-right: 4px; font-size: 13px; }
   .filters button {
@@ -138,6 +146,11 @@
     </div>
     <p class="muted" id="checked" aria-live="polite"></p>
   </header>
+
+  <nav aria-label="Pages">
+    <a href="./" aria-current="page">Store prices</a>
+    <a href="scanner.html">Exchange scanner</a>
+  </nav>
 
   <div class="filters" role="group" aria-label="Chart time range">
     <span>Show</span>

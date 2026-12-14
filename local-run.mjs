@@ -1,5 +1,5 @@
-// Runs the price check on this PC and pushes the new point to GitHub, so the
-// shared page updates. Windows Task Scheduler calls it every hour (see README).
+// Runs the price check and the exchange scan on this PC and pushes the results
+// to GitHub, so the shared pages update. Windows Task Scheduler calls it every hour (see README).
 //
 //   node local-run.mjs
 //
@@ -83,6 +83,15 @@ try {
   } catch (err) {
     failed = true;
     steps.push(`price check failed: ${firstLine(err)}`);
+  }
+
+  // The exchange scan is a separate job: a failure there is logged but does not
+  // stop the price point from being pushed.
+  try {
+    const out = run(process.execPath, ['scan.mjs'], process.env, 300000);
+    steps.push(out.split('\n').filter(Boolean).pop() || 'scanned');
+  } catch (err) {
+    steps.push(`scan failed: ${firstLine(err)}`);
   }
 
   run('git', ['add', 'data']);

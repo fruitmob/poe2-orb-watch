@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Orb Watch — PoE 2 exchange scanner</title>
+<style>
+  :root {
+    color-scheme: light;
+    --plane: #f9f9f9;
+    --surface: #ffffff;
+    --text: #191919;
+    --text-2: #666666;
+    --grid: #e7e7e7;
+    --axis: #c2c2c2;
+    --border: rgba(11, 11, 11, 0.10);
+    --wash: rgba(11, 11, 11, 0.05);
+    --good: #0aac23;
+    --good-text: #006c10;
+    --warning: #fbb315;
+    --serious: #f18a59;
+    --focus: #257de0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --plane: #0b0b0b;
+      --surface: #191919;
+      --text: #efefef;
+      --text-2: #9c9c9c;
+      --grid: #303030;
+      --axis: #474747;
+      --border: rgba(255, 255, 255, 0.10);
+      --wash: rgba(255, 255, 255, 0.07);
+      --good-text: #53c556;
+      --focus: #338ced;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--plane);
+    color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 1040px; margin: 0 auto; padding: 28px 20px 48px; }
+  h1 { font-size: 22px; line-height: 1.2; margin: 0; font-weight: 650; }
+  h2 { font-size: 17px; margin: 0; font-weight: 650; }
+  h3 { font-size: 15px; margin: 0; font-weight: 600; }
+  p { margin: 0; }
+  a { color: inherit; }
+  .muted { color: var(--text-2); }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; }
+  .sub { color: var(--text-2); margin-top: 4px; }
+  .stale { color: var(--text); font-weight: 600; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  nav { display: flex; gap: 6px; margin: 18px 0 20px; }
+  nav a {
+    font-size: 13px; color: var(--text-2); text-decoration: none;
+    border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px;
+  }
+  nav a:hover { background: var(--wash); }
+  nav a[aria-current="page"] { color: var(--text); border-color: var(--text-2); font-weight: 600; }
+
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; min-width: 0; }
+  .market { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; align-items: center; }
+  @media (max-width: 760px) { .market { grid-template-columns: minmax(0, 1fr); } }
+  .hero { display: flex; align-items: baseline; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
+  .hero b { font-size: 40px; line-height: 1.1; font-weight: 650; letter-spacing: -0.01em; }
+  .market p.lead { margin-top: 10px; color: var(--text-2); }
+  dl { margin: 0; }
+  .rates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+  .rates dt, .stats dt { font-size: 12px; color: var(--text-2); }
+  .rates dd, .stats dd { margin: 0; font-weight: 600; }
+  .rates dd small { font-weight: 400; color: var(--text-2); font-size: 12px; display: block; }
+
+  section { margin-top: 28px; }
+  section > h2 + p { margin-top: 4px; color: var(--text-2); }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 14px; transition: opacity .2s; }
+  .cards.loading { opacity: .55; }
+  @media (max-width: 760px) { .cards { grid-template-columns: minmax(0, 1fr); } }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .card .hero b { font-size: 32px; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    padding: 3px 10px 3px 8px; border-radius: 999px;
+    font-weight: 600; font-size: 13px; border: 1px solid var(--border);
+  }
+  .badge i { font-style: normal; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; line-height: 1; color: #fff; background: var(--text-2); }
+  .badge.good i { background: var(--good); }
+  .badge.warning i { background: var(--warning); color: #0b0b0b; }
+  .badge.serious i { background: var(--serious); color: #0b0b0b; }
+
+  ol.steps { margin: 14px 0 0; padding: 0; list-style: none; counter-reset: step; }
+  ol.steps li { counter-increment: step; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; padding: 7px 0; border-top: 1px solid var(--grid); }
+  ol.steps li::before { content: counter(step); width: 20px; height: 20px; border-radius: 50%; background: var(--wash); color: var(--text-2); font-size: 12px; font-weight: 600; display: grid; place-items: center; margin-top: 1px; }
+  ol.steps b { font-weight: 650; }
+  ol.steps span.muted { display: block; font-size: 13px; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--grid); }
+  .stats div { min-width: 0; }
+  .stats dd { overflow-wrap: anywhere; }
+
+  .table-wrap { overflow-x: auto; margin-top: 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 7px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  th:first-child, td:first-child, th.text, td.text { text-align: left; }
+  td.text { white-space: normal; min-width: 220px; color: var(--text-2); }
+  th { color: var(--text-2); font-weight: 500; }
+  tbody tr:last-child td { border-bottom: 0; }
+  .empty { margin-top: 14px; color: var(--text-2); }
+
+  form.add { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 12px; margin-top: 14px; }
+  form.add label { display: grid; gap: 3px; font-size: 12px; color: var(--text-2); }
+  form.add input, form.add select, form.add button, .holding button {
+    font: inherit; font-size: 14px; padding: 6px 10px; border-radius: 8px;
+    border: 1px solid var(--axis); background: var(--surface); color: var(--text);
+  }
+  form.add input[name="item"] { width: 240px; max-width: 100%; }
+  form.add input[type="number"] { width: 104px; }
+  form.add button, .holding button { cursor: pointer; font-weight: 600; }
+  form.add button:hover, .holding button:hover { background: var(--wash); }
+  .formnote { margin-top: 8px; font-size: 13px; }
+
+  .holdings { display: grid; gap: 10px; margin-top: 14px; }
+  .holding { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; align-items: start; padding: 12px 0 0; border-top: 1px solid var(--grid); }
+  .holding .line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .holding p { color: var(--text-2); margin-top: 4px; }
+  .holding button { font-size: 12px; padding: 3px 9px; font-weight: 500; color: var(--text-2); }
+
+  section.more .panel p + p { margin-top: 8px; }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; font-weight: 600; }
+  .error { margin-top: 20px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Orb Watch</h1>
+      <p class="sub" id="sub">Path of Exile 2 Currency Exchange scanner</p>
+    </div>
+    <p class="muted" id="checked" aria-live="polite"></p>
+  </header>
+
+  <nav aria-label="Pages">
+    <a href="./">Store prices</a>
+    <a href="scanner.html" aria-current="page">Exchange scanner</a>
+  </nav>
+
+  <div class="error" id="error" hidden></div>
+
+  <div class="panel market" id="market" hidden>
+    <div>
+      <h2>Selling for Divines against selling for Chaos</h2>
+      <div class="hero"><b id="marketGap">—</b><span class="muted" id="marketGapLabel"></span></div>
+      <p class="lead" id="marketText"></p>
+    </div>
+    <dl class="rates" id="rates"></dl>
+  </div>
+
+  <section aria-labelledby="h-buy">
+    <h2 id="h-buy">Buy now</h2>
+    <p>A wide gap that was also there yesterday, on an item whose price is holding.</p>
+    <div class="cards loading" id="buys"></div>
+    <p class="empty" id="noBuys" hidden>Nothing clears the bar right now. The lists below show what is close.</p>
+  </section>
+
+  <section aria-labelledby="h-hold">
+    <h2 id="h-hold">What I'm holding</h2>
+    <p>Add what you bought and this tells you when to sell it. Saved in this browser only.</p>
+    <div class="panel" style="margin-top:14px">
+      <form class="add" id="addForm" autocomplete="off">
+        <label>Item<input name="item" list="itemNames" required placeholder="Start typing a name"></label>
+        <label>How many<input name="qty" type="number" min="1" step="1" inputmode="numeric" required></label>
+        <label>Paid, each<input name="paid" type="number" min="0" step="any" inputmode="decimal" required></label>
+        <label>In<select name="cur">
+          <option value="chaos">Chaos</option>
+          <option value="exalted">Exalted</option>
+          <option value="divine">Divines</option>
+        </select></label>
+        <button type="submit">Add</button>
+      </form>
+      <datalist id="itemNames"></datalist>
+      <p class="formnote muted" id="formNote" aria-live="polite"></p>
+      <div class="holdings" id="holdings"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-test">
+    <h2 id="h-test">Worth a small test</h2>
+    <p>There is a gap, but something about it is less certain.</p>
+    <div class="table-wrap panel" style="padding:6px 10px"><table id="tests"></table></div>
+  </section>
+
+  <section aria-labelledby="h-skip">
+    <h2 id="h-skip">Leave alone for now</h2>
+    <p>The gap is there, but the item's own price is moving more than the gap is worth.</p>
+    <div class="table-wrap panel" style="padding:6px 10px"><table id="skips"></table></div>
+  </section>
+
+  <section class="more" aria-labelledby="h-how">
+    <div class="panel">
+      <h2 id="h-how">How to use this</h2>
+      <p class="muted">The exchange trades each item against Divines, Chaos and Exalted in three separate order books, and they often disagree. A loop is: buy the item where it is cheap, then post it for sale where it is dear. The gap is what you keep if both orders fill at these prices.</p>
+      <p class="muted">The buy usually fills at once. The sale is an order you post and wait on, so do one small loop first and see how long it takes. If a price here doesn't match what the exchange shows you, trust the exchange.</p>
+      <p class="muted" id="sourceNote"></p>
+      <details>
+        <summary>Everything scanned</summary>
+        <div class="table-wrap"><table id="all"></table></div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+import { analyzeScan, positionCall, scanDates, pct, amount, CURRENCIES, SCAN_DEFAULTS } from './exchange.mjs';
+
+const HOUR = 3600000;
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+const store = {
+  get(k) { try { return localStorage.getItem('orbwatch.' + k); } catch { return null; } },
+  set(k, v) { try { v == null ? localStorage.removeItem('orbwatch.' + k) : localStorage.setItem('orbwatch.' + k, v); } catch { /* fine without it */ } },
+};
+
+let scan = null, config = {}, result = null, opts = {};
+
+function ago(ms) {
+  const m = Math.round(ms / 60000);
+  if (m < 1) return 'just now';
+  if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60);
+  if (h < 48) return `${h} hour${h === 1 ? '' : 's'} ago`;
+  return `${Math.round(h / 24)} days ago`;
+}
+
+const curName = (cur, n) => (n === 1 ? CURRENCIES[cur].name : CURRENCIES[cur].plural);
+const each = (v, cur) => `${amount(v)} ${curName(cur, 2)} each`;
+const lot = (items, n, cur) => `${items} for ${n} ${curName(cur, n)}`;
+
+function badge(kind, icon, text) {
+  const b = el('span', 'badge ' + kind);
+  const i = el('i', '', icon); i.setAttribute('aria-hidden', 'true');
+  b.append(i, el('span', '', text));
+  return b;
+}
+
+const BADGES = {
+  buy: ['good', '✓', 'Buy'],
+  test: ['', '?', 'Small test'],
+  hot: ['warning', '↑', 'Running hot'],
+  falling: ['serious', '↓', 'Falling'],
+};
+
+// Divines' worth changing hands per hour on one side, over the day so far.
+function perHour(r, side) {
+  let hours = 24;
+  if (r.basis === 'today') {
+    const start = Date.parse(scanDates(scan)[0] + 'T00:00:00Z');
+    hours = Math.min(24, Math.max(6, (Date.parse(scan.t) - start) / HOUR));
+  }
+  return `${amount(side.vol / hours)} Div/hr`;
+}
+
+function held(r) {
+  if (!r.heldDays) return '—';
+  return `${r.heldDays} day${r.heldDays === 1 ? '' : 's'}`;
+}
+
+// --- market panel -------------------------------------------------------------
+
+function renderMarket() {
+  const m = result.market, now = m.today || m.yesterday;
+  $('market').hidden = false;
+  if (!now) {
+    $('marketGap').textContent = '—';
+    $('marketGapLabel').textContent = '';
+    $('marketText').textContent = 'Too little trading so far today to compare the two.';
+  } else {
+    $('marketGap').textContent = pct(now.median);
+    $('marketGapLabel').textContent = 'more in Divines, typical item';
+    const basis = m.today ? 'today' : 'yesterday (today is still thin)';
+    let text = `Across ${now.count} busy items ${basis}, the same item sold for a median ${pct(now.median).replace('+', '')} more when it was sold for Divines.`;
+    if (m.today && m.yesterday) text += ` Yesterday it was ${pct(m.yesterday.median).replace('+', '')}.`;
+    text += now.median >= SCAN_DEFAULTS.minGap
+      ? ' Anything you sell is worth posting for Divines first.'
+      : ' The gap is small, so loops are thin right now.';
+    $('marketText').textContent = text;
+  }
+
+  const rates = $('rates');
+  rates.replaceChildren();
+  const [r0, r1] = result.rates;
+  for (const cur of ['chaos', 'exalted']) {
+    const box = el('div');
+    const dd = el('dd', '', r0?.[cur] ? `${amount(r0[cur])} ${curName(cur, 2)}` : '—');
+    if (r0?.[cur] && r1?.[cur]) {
+      const move = r0[cur] / r1[cur] - 1;
+      dd.append(el('small', '', `${move > 0.0005 ? '▲' : move < -0.0005 ? '▼' : ''} ${pct(move).replace(/^[+−]/, '')} since yesterday`));
+    }
+    box.append(el('dt', '', `1 Divine buys`), dd);
+    rates.append(box);
+  }
+}
+
+// --- buy cards ----------------------------------------------------------------
+
+function buyCard(r) {
+  const card = el('article', 'panel card');
+  const head = el('div', 'card-head');
+  head.append(el('h3', '', r.item.name), badge(...BADGES[r.signal]));
+
+  const hero = el('div', 'hero');
+  hero.append(el('b', '', pct(r.order?.edge ?? r.gap)), el('span', 'muted', 'per loop, if both orders fill'));
+
+  const steps = el('ol', 'steps');
+  const o = r.order;
+  const step = (strong, rest, note) => {
+    const li = el('li');
+    const body = el('div');
+    const line = el('div');
+    line.append(el('b', '', strong), document.createTextNode(rest));
+    body.append(line);
+    if (note) body.append(el('span', 'muted', note));
+    li.append(body);
+    steps.append(li);
+  };
+  step(`Buy with ${curName(r.buy.cur, 2)}`, ` at about ${amount(r.buy.raw)} each.`,
+    o ? `${o.items} cost about ${amount(o.cost)} ${curName(r.buy.cur, 2)}.` : null);
+  if (o) {
+    step(`Post ${lot(o.items, o.askAmount, r.sell.cur)}`, `, which is ${each(o.askAmount / o.items, r.sell.cur)}.`,
+      o.back != null ? `That sale is worth ${amount(o.back)} ${curName(r.buy.cur, 2)}, ${amount(o.profit)} more than you spent.` : null);
+    step('Break-even', ` is ${each(o.floor, r.sell.cur)}.`, 'Below that the loop loses.');
+  }
+
+  const stats = el('dl', 'stats');
+  const stat = (label, value) => { const d = el('div'); d.append(el('dt', '', label), el('dd', '', value)); stats.append(d); };
+  stat('Gap has held', held(r));
+  stat('Selling side', perHour(r, r.sell));
+  stat('Price since yesterday', pct(r.change));
+
+  card.append(head, hero, steps, stats);
+  if (r.basis === 'yesterday') card.append(el('p', 'muted', 'From yesterday\'s trading. Today\'s is still too thin to read.'));
+  return card;
+}
+
+// --- tables -------------------------------------------------------------------
+
+function why(r) {
+  if (r.signal === 'hot') return `Up ${pct(r.change).replace('+', '')} since yesterday. You'd be betting on the item, and a pullback wipes out the gap.`;
+  if (r.signal === 'falling') return `Down ${pct(r.change).replace('−', '')} since yesterday. Your sale order would be chasing the price down.`;
+  const out = [];
+  if (r.shaky) out.push(`${curName(r.shaky && r.buy.cur !== 'divine' ? r.buy.cur : r.sell.cur, 2)} moved more than a fifth against the Divine in a day, so the price shown may be stale`);
+  if (r.prevGap === null) out.push('no reading from yesterday to confirm it');
+  else if (r.prevGap < opts.minGap) out.push(`yesterday the gap was only ${pct(r.prevGap).replace('+', '')}`);
+  if (r.gap < opts.strongGap) out.push(`the gap is under ${Math.round(opts.strongGap * 100)}%`);
+  const s = out.join('; ');
+  return s ? s[0].toUpperCase() + s.slice(1) + '.' : '';
+}
+
+function fillTable(table, rows, withWhy) {
+  const head = el('tr');
+  const cols = ['Item', 'Buy with', 'Sell for', 'Gap', 'Held'];
+  for (const h of cols) head.append(el('th', '', h));
+  if (withWhy) head.append(el('th', 'text', 'Why not a clear buy'));
+  else { head.append(el('th', '', 'Since yesterday')); head.append(el('th', '', 'Call')); }
+  const thead = el('thead'); thead.append(head);
+  const tbody = el('tbody');
+  for (const r of rows) {
+    const tr = el('tr');
+    tr.append(el('td', '', r.item.name));
+    if (!r.buy) {
+      tr.append(el('td', '', '—'), el('td', '', '—'), el('td', '', '—'), el('td', '', '—'));
+      tr.append(el('td', withWhy ? 'text' : '', withWhy ? 'Too little trading to compare.' : '—'));
+      if (!withWhy) tr.append(el('td', '', 'Too thin'));
+    } else {
+      tr.append(
+        el('td', '', each(r.buy.raw, r.buy.cur)),
+        el('td', '', r.order ? `${lot(r.order.items, r.order.askAmount, r.sell.cur)}` : each(r.sell.raw, r.sell.cur)),
+        el('td', '', pct(r.gap)),
+        el('td', '', held(r)),
+      );
+      if (withWhy) tr.append(el('td', 'text', why(r)));
+      else {
+        tr.append(el('td', '', pct(r.change)));
+        const label = { buy: 'Buy', test: 'Small test', hot: 'Running hot', falling: 'Falling', none: 'No gap', thin: 'Too thin' }[r.signal];
+        tr.append(el('td', '', label));
+      }
+    }
+    tbody.append(tr);
+  }
+  if (!rows.length) {
+    const tr = el('tr'); const td = el('td', 'text', 'Nothing here right now.');
+    td.colSpan = withWhy ? 6 : 7; tr.append(td); tbody.append(tr);
+  }
+  table.replaceChildren(thead, tbody);
+}
+
+// --- holdings -----------------------------------------------------------------
+
+function loadHoldings() {
+  try { const v = JSON.parse(store.get('holdings') || '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
+}
+function saveHoldings(list) { store.set('holdings', list.length ? JSON.stringify(list) : null); }
+
+// The biggest whole-number order that fits what you hold, priced near the going rate.
+function lotWithin(qty, rate) {
+  let best = null;
+  for (let currency = 1; currency <= 2000; currency++) {
+    const items = Math.round(currency / rate);
+    if (items > qty) break;
+    if (items < 1) continue;
+    const err = currency / items / rate - 1;
+    if (err >= -0.04 && err <= 0.015) best = { items, currency };
+  }
+  return best;
+}
+
+const CALLS = {
+  sell: ['good', '✓', 'Sell now'],
+  hold: ['', '…', 'Hold'],
+  'hold-loss': ['warning', '!', 'Under water'],
+  exit: ['serious', '↓', 'Get out'],
+  unknown: ['', '?', 'No price'],
+};
+
+function renderHoldings() {
+  const box = $('holdings');
+  const list = loadHoldings().filter((h) => !scan || !h.league || h.league === scan.league);
+  box.replaceChildren();
+  for (const h of list) {
+    const row = result.rows.find((r) => r.item.type + '/' + r.item.id === h.key);
+    const c = positionCall(scan, row, h, opts);
+    const wrap = el('div', 'holding');
+    const left = el('div');
+    const line = el('div', 'line');
+    line.append(el('h3', '', `${h.qty} × ${h.name}`), badge(...CALLS[c.call]));
+    left.append(line);
+
+    let text = `Paid ${each(h.paid, h.cur)}. ${c.text}`;
+    if (c.best) {
+      const a = lotWithin(h.qty, c.best.raw);
+      if (c.call === 'sell' && a) text += ` Post ${lot(a.items, a.currency, c.best.cur)} (${each(a.currency / a.items, c.best.cur)}), about ${pct(c.profit)} on what you paid.`;
+      else if (c.call === 'sell') text += ` Ask about ${each(c.best.raw, c.best.cur)}, ${pct(c.profit)} on what you paid.`;
+      else if (c.call === 'exit') text += ` That is about ${each(c.quick.raw, c.quick.cur)}, ${pct(c.quickProfit)} on what you paid.`;
+      else text += ` Best price now is ${each(c.best.raw, c.best.cur)}, ${pct(c.profit)} on what you paid.`;
+    }
+    left.append(el('p', '', text));
+
+    const rm = el('button', '', 'Remove');
+    rm.type = 'button';
+    rm.setAttribute('aria-label', `Remove ${h.name}`);
+    rm.addEventListener('click', () => {
+      saveHoldings(loadHoldings().filter((x) => x.added !== h.added));
+      renderHoldings();
+    });
+    wrap.append(left, rm);
+    box.append(wrap);
+  }
+}
+
+$('addForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!scan) return;
+  const f = e.target;
+  const name = f.item.value.trim().toLowerCase();
+  const item = scan.items.find((it) => it.name.toLowerCase() === name)
+    || scan.items.find((it) => it.name.toLowerCase().includes(name));
+  const note = $('formNote');
+  if (!item) { note.textContent = 'That item is not in the scan. Pick a name from the list.'; return; }
+  const qty = Math.floor(Number(f.qty.value)), paid = Number(f.paid.value), cur = f.cur.value;
+  if (!(qty > 0) || !(paid > 0)) { note.textContent = 'Enter how many and what you paid for each.'; return; }
+  const date = scanDates(scan)[0];
+  // Fix the cost in Divines at today's rate, so a sliding currency doesn't flatter the result later.
+  const divRate = cur === 'divine' ? 1 : scan.days[date]?.[cur] || null;
+  const list = loadHoldings();
+  list.push({ key: item.type + '/' + item.id, name: item.name, qty, paid, cur, divRate, league: scan.league, added: Date.now() });
+  saveHoldings(list);
+  f.reset();
+  note.textContent = `Added ${item.name}.`;
+  renderHoldings();
+});
+
+// --- render -------------------------------------------------------------------
+
+function render() {
+  if (!scan) return;
+  opts = Object.fromEntries(Object.keys(SCAN_DEFAULTS).map((k) => [k, config.scanner?.[k] ?? SCAN_DEFAULTS[k]]));
+  result = analyzeScan(scan, opts);
+
+  const age = Date.now() - Date.parse(scan.t);
+  const stale = age > opts.staleHours * HOUR;
+  const checked = $('checked');
+  checked.textContent = stale ? `Last scan was ${ago(age)} — these calls are out of date.` : `Scanned ${ago(age)}`;
+  checked.className = stale ? 'stale' : 'muted';
+
+  const sub = $('sub');
+  sub.replaceChildren(document.createTextNode(`Path of Exile 2 · ${scan.league} · Currency Exchange figures from `));
+  const link = el('a', '', 'poe.ninja');
+  link.href = 'https://poe.ninja/poe2/economy'; link.target = '_blank'; link.rel = 'noopener';
+  sub.append(link);
+
+  renderMarket();
+
+  const buys = result.rows.filter((r) => r.signal === 'buy');
+  const box = $('buys');
+  box.replaceChildren(...buys.map(buyCard));
+  $('noBuys').hidden = buys.length > 0;
+
+  fillTable($('tests'), result.rows.filter((r) => r.signal === 'test'), true);
+  fillTable($('skips'), result.rows.filter((r) => r.signal === 'hot' || r.signal === 'falling'), true);
+  fillTable($('all'), result.rows, false);
+
+  const names = $('itemNames');
+  names.replaceChildren(...scan.items.map((it) => { const o = el('option'); o.value = it.name; return o; }));
+  renderHoldings();
+
+  $('sourceNote').textContent = `Each price is poe.ninja's average for that order book for the day, read from ${scan.items.length} of the busiest items. `
+    + `A buy needs a gap of ${Math.round(opts.strongGap * 100)}% or more today and ${Math.round(opts.minGap * 100)}% or more yesterday, `
+    + `at least ${opts.minPairVolume} Divines' worth traded on both sides, and a price that has not dropped ${Math.round(-opts.maxDrop * 100)}% or jumped ${Math.round(opts.hotRise * 100)}% in a day.`;
+}
+
+async function load() {
+  const box = $('buys');
+  box.classList.add('loading');
+  try {
+    const bust = '?t=' + Math.floor(Date.now() / 60000);
+    const [s, c] = await Promise.all([
+      fetch('data/scan.json' + bust, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error('scan ' + r.status); return r.json(); }),
+      fetch('config.json' + bust, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
+    ]);
+    scan = s; config = c;
+    $('error').hidden = true;
+    render();
+  } catch (err) {
+    if (!scan) {
+      $('error').hidden = false;
+      $('error').textContent = 'Could not load the scan. Try reloading in a minute.';
+    }
+  } finally {
+    box.classList.remove('loading');
+  }
+}
+
+setInterval(render, 60000);       // keeps "scanned 12 min ago" honest
+setInterval(load, 10 * 60000);    // picks up the next scan
+load();
+</script>
+</body>
+</html>
