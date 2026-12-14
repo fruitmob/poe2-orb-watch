@@ -239,6 +239,41 @@ export function positionCall(scan, row, pos, opts = {}) {
   return { ...out, call: 'hold-loss', text: 'Under what you paid on every side right now. Holding is a bet that it comes back.' };
 }
 
+// --- alerts -------------------------------------------------------------------
+
+const keyOf = (row) => row.item.type + '/' + row.item.id;
+
+// Which buy calls are new since the last scans. `state.buys` maps an item to
+// when it was last seen as a buy; an item that drops off and comes back inside
+// `realertHours` is not announced twice.
+export function newBuys(rows, state, nowMs, realertHours = 12) {
+  const quiet = realertHours * 3600000;
+  const seen = { ...(state?.buys || {}) };
+  const fresh = [];
+  for (const row of rows) {
+    if (row.signal !== 'buy') continue;
+    const key = keyOf(row);
+    if (!(key in seen) || nowMs - seen[key] >= quiet) fresh.push(row);
+    seen[key] = nowMs;
+  }
+  for (const key of Object.keys(seen)) {
+    if (nowMs - seen[key] >= quiet) delete seen[key];
+  }
+  return { fresh, state: { buys: seen } };
+}
+
+// One line of plain text per new buy, for a chat message.
+export function buyLine(row) {
+  const o = row.order;
+  const plural = (cur, n) => (n === 1 ? CURRENCIES[cur].name : CURRENCIES[cur].plural);
+  let line = `**${row.item.name}**: about ${pct(o?.edge ?? row.gap)} a loop. `
+    + `Buy with ${CURRENCIES[row.buy.cur].plural} at about ${amount(row.buy.raw)} each`;
+  if (o) line += `, post ${o.items} for ${o.askAmount} ${plural(row.sell.cur, o.askAmount)}`;
+  line += '.';
+  if (row.heldDays > 1) line += ` Gap has held ${row.heldDays} days.`;
+  return line;
+}
+
 // --- formatting ---------------------------------------------------------------
 
 export function pct(v, digits = 0) {

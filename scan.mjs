@@ -5,16 +5,19 @@
 //   node scan.mjs            scan and write data/scan.json
 //   node scan.mjs --dry-run  scan, print the calls, write nothing
 //
+// If DISCORD_WEBHOOK_URL is set, it posts there when an item becomes a buy.
+//
 // It asks poe.ninja for each category's list, then for one item at a time, with
 // a pause between requests. Items whose list figures have not changed since the
 // last scan are not asked for again.
 
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { analyzeScan, pct, amount, CURRENCIES, SCAN_DEFAULTS } from './exchange.mjs';
+import { analyzeScan, newBuys, buyLine, pct, amount, CURRENCIES, SCAN_DEFAULTS } from './exchange.mjs';
 
 const DRY = process.argv.includes('--dry-run');
 const root = new URL('./', import.meta.url);
 const SCAN = new URL('data/scan.json', root);
+const ALERTS = new URL('data/scan-alerts.json', root);
 const API = 'https://poe.ninja/poe2/api';
 const HEADERS = { 'user-agent': 'Mozilla/5.0 (compatible; exchange-scan; hourly personal check)', accept: 'application/json' };
 
@@ -60,10 +63,24 @@ function pairsOf(details, keep) {
   return out;
 }
 
+// --- alerts -----------------------------------------------------------------
+
+// Returns true if Discord took the message.
+async function postDiscord(lines, config) {
+  const hook = process.env.DISCORD_WEBHOOK_URL;
+  const page = config.pageUrl ? config.pageUrl.replace(/\/?$/, '/') + 'scanner.html' : '';
+  let content = lines.join('\n');
+  if (content.length > 1800) content = content.slice(0, content.lastIndexOf('\n', 1800)) + '\n…and more on the page.';
+  if (page) content += '\n' + page;
+  const res = await fetch(hook, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ content }) });
+  if (!res.ok) console.error(`Discord answered ${res.status}`);
+  return res.ok;
+}
+
 // --- main -------------------------------------------------------------------
 
 const config = await readJson(new URL('config.json', root), {});
-const set = { minVolume: 60, maxItems: 110, keepDays: 5, pauseMs: 200, reuseHours: 6, ...(config.scanner || {}) };
+const set = { minVolume: 60, maxItems: 110, keepDays: 5, pauseMs: 200, reuseHours: 6, alerts: true, realertHours: 12, ...(config.scanner || {}) };
 const opts = Object.fromEntries(Object.keys(SCAN_DEFAULTS).filter((k) => k in set).map((k) => [k, set[k]]));
 
 const league = await currentLeague(config);
@@ -155,5 +172,30 @@ if (DRY) {
   await writeFile(SCAN, JSON.stringify(scan).replace(/\{"id":/g, '\n{"id":').replace(/\]\}$/, '\n]}') + '\n');
 }
 
+// Tell Discord about items that have just become a buy. Without a webhook
+// nothing is remembered, so the first run with one announces the current list.
+let alertNote = '';
+if (set.alerts && (process.env.DISCORD_WEBHOOK_URL || DRY)) {
+  const before = await readJson(ALERTS, null);
+  const known = before?.league === league ? before : null;
+  const { fresh, state } = newBuys(result.rows, known, now.getTime(), set.realertHours);
+  if (fresh.length) {
+    const head = known
+      ? (fresh.length === 1 ? '🟢 New buy on the exchange:' : `🟢 ${fresh.length} new buys on the exchange:`)
+      : `🟢 Exchange alerts are on. Buys right now (${fresh.length}):`;
+    const lines = [head, ...fresh.map(buyLine)];
+    if (DRY) {
+      console.log('Would alert:\n' + lines.join('\n'));
+    } else if (await postDiscord(lines, config)) {
+      await writeFile(ALERTS, JSON.stringify({ league, ...state }, null, 2) + '\n');
+      alertNote = ` Alerted ${fresh.length}.`;
+    } else {
+      alertNote = ' Alert failed.';          // state not saved, so the next scan tries again
+    }
+  } else if (!DRY) {
+    await writeFile(ALERTS, JSON.stringify({ league, ...state }, null, 2) + '\n');
+  }
+}
+
 console.log(`${DRY ? 'Dry run. ' : ''}Scanned ${items.length} items (${fetched} read, ${reused} unchanged${failed ? `, ${failed} failed` : ''}): ` +
-  `${buys.length} buy, ${tests.length} worth a test` + (med ? `, Divine prices ${pct(med.median)} over Chaos.` : '.'));
+  `${buys.length} buy, ${tests.length} worth a test` + (med ? `, Divine prices ${pct(med.median)} over Chaos.` : '.') + alertNote);
