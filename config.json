@@ -6,5 +6,12 @@
     "exalted": null
   },
   "dropAlertPct": 0.1,
-  "note": "For scale: an archive.org copy of the same store from Dec 8, 2026, before this league's prices appeared, listed Divines at $3.00 per 1,000."
+  "note": "For scale: an archive.org copy of the same store from Dec 8, 2026, before this league's prices appeared, listed Divines at $3.00 per 1,000.",
+  "scanner": {
+    "minGap": 0.12,
+    "strongGap": 0.2,
+    "minPairVolume": 100,
+    "minVolume": 60,
+    "maxItems": 110
+  }
 }
