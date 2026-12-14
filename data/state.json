@@ -1,8 +1,10 @@
 {
   "divine": {
-    "state": "collecting"
+    "state": "falling",
+    "lastDropAlert": 1797229022641
   },
   "exalted": {
-    "state": "collecting"
+    "state": "falling",
+    "lastDropAlert": 1797229022641
   }
 }
