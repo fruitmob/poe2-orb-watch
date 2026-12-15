@@ -1,8 +1,8 @@
 {
   "league": "Conquerors of Wraeclast",
   "buys": {
-    "UncutGems/uncut-support-gem-5": 1797315423079,
-    "Currency/gcp": 1797304622656,
+    "UncutGems/uncut-support-gem-5": 1797319022677,
+    "Currency/gcp": 1797319022677,
     "Currency/alch": 1797304622656,
     "Ritual/omen-of-dextral-erasure": 1797304622656,
     "LineageSupportGems/doedres-undoing": 1797290222483,
@@ -10,13 +10,18 @@
     "Ritual/omen-of-sinistral-erasure": 1797293822510,
     "Abyss/ancient-rib": 1797304622656,
     "Ritual/omen-of-dextral-annulment": 1797293822510,
-    "Ritual/omen-of-sinistral-necromancy": 1797304622656,
+    "Ritual/omen-of-sinistral-necromancy": 1797319022677,
     "Abyss/ancient-collarbone": 1797301022558,
     "Currency/chance": 1797315423079,
     "Currency/greater-jewellers-orb": 1797315423079,
-    "Fragments/faded-crisis-fragment": 1797315423079,
-    "Currency/perfect-chaos-orb": 1797315423079,
-    "Currency/perfect-orb-of-transmutation": 1797315423079,
-    "Breach/reaver-catalyst": 1797311822724
+    "Fragments/faded-crisis-fragment": 1797319022677,
+    "Currency/perfect-chaos-orb": 1797319022677,
+    "Currency/perfect-orb-of-transmutation": 1797319022677,
+    "Breach/reaver-catalyst": 1797311822724,
+    "Ritual/omen-of-bartering": 1797319022677,
+    "Idols/rabbit-idol": 1797319022677,
+    "Idols/idol-of-ralakesh": 1797319022677,
+    "Currency/scrap": 1797319022677,
+    "UncutGems/uncut-skill-gem-19": 1797319022677
   }
 }
