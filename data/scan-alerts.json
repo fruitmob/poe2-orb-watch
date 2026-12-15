@@ -1,16 +1,22 @@
 {
   "league": "Conquerors of Wraeclast",
   "buys": {
-    "UncutGems/uncut-support-gem-5": 1797304622656,
+    "UncutGems/uncut-support-gem-5": 1797311822724,
     "Currency/gcp": 1797304622656,
     "Currency/alch": 1797304622656,
     "Ritual/omen-of-dextral-erasure": 1797304622656,
     "LineageSupportGems/doedres-undoing": 1797290222483,
-    "Fragments/kulemaks-invitation": 1797304622656,
+    "Fragments/kulemaks-invitation": 1797311822724,
     "Ritual/omen-of-sinistral-erasure": 1797293822510,
     "Abyss/ancient-rib": 1797304622656,
     "Ritual/omen-of-dextral-annulment": 1797293822510,
     "Ritual/omen-of-sinistral-necromancy": 1797304622656,
-    "Abyss/ancient-collarbone": 1797301022558
+    "Abyss/ancient-collarbone": 1797301022558,
+    "Currency/chance": 1797311822724,
+    "Currency/greater-jewellers-orb": 1797311822724,
+    "Fragments/faded-crisis-fragment": 1797311822724,
+    "Currency/perfect-chaos-orb": 1797311822724,
+    "Currency/perfect-orb-of-transmutation": 1797311822724,
+    "Breach/reaver-catalyst": 1797311822724
   }
 }
