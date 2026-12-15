@@ -1,28 +1,29 @@
 {
   "league": "Conquerors of Wraeclast",
   "buys": {
-    "UncutGems/uncut-support-gem-5": 1797373022766,
+    "UncutGems/uncut-support-gem-5": 1797376622756,
     "Fragments/kulemaks-invitation": 1797358622703,
     "Ritual/omen-of-sinistral-necromancy": 1797373022766,
     "Currency/perfect-chaos-orb": 1797358622703,
     "Currency/perfect-orb-of-transmutation": 1797373022766,
     "Breach/reaver-catalyst": 1797358622703,
-    "Ritual/omen-of-bartering": 1797373022766,
-    "Idols/rabbit-idol": 1797373022766,
-    "Idols/idol-of-ralakesh": 1797373022766,
+    "Ritual/omen-of-bartering": 1797376622756,
+    "Idols/rabbit-idol": 1797376622756,
+    "Idols/idol-of-ralakesh": 1797376622756,
     "UncutGems/uncut-skill-gem-19": 1797358622703,
     "Currency/perfect-orb-of-augmentation": 1797358622703,
     "Breach/sibilant-catalyst": 1797340622642,
     "Idols/idol-of-sirrius": 1797351422836,
-    "Fragments/seviras-second-signet": 1797347840427,
+    "Fragments/seviras-second-signet": 1797376622756,
     "Delirium/concentrated-liquid-fear": 1797362222759,
     "Runes/masterwork-rune": 1797358622703,
-    "LineageSupportGems/kaoms-madness": 1797373022766,
+    "LineageSupportGems/kaoms-madness": 1797376622756,
     "Breach/xophs-catalyst": 1797358622703,
     "Expedition/expedition-logbook": 1797358622703,
     "Currency/vaal-blacksmiths-infuser": 1797369422691,
     "Currency/vaal": 1797365822790,
     "Ritual/omen-of-dextral-erasure": 1797365822790,
-    "LineageSupportGems/doedres-undoing": 1797373022766
+    "LineageSupportGems/doedres-undoing": 1797376622756,
+    "Fragments/seviras-third-signet": 1797376622756
   }
 }
