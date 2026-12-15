@@ -1,13 +1,14 @@
 {
   "league": "Conquerors of Wraeclast",
   "buys": {
-    "UncutGems/uncut-support-gem-5": 1797290222483,
-    "Currency/gcp": 1797290222483,
-    "Currency/alch": 1797290222483,
-    "Ritual/omen-of-dextral-erasure": 1797290222483,
+    "UncutGems/uncut-support-gem-5": 1797293822510,
+    "Currency/gcp": 1797293822510,
+    "Currency/alch": 1797293822510,
+    "Ritual/omen-of-dextral-erasure": 1797293822510,
     "LineageSupportGems/doedres-undoing": 1797290222483,
-    "Fragments/kulemaks-invitation": 1797290222483,
-    "Ritual/omen-of-sinistral-erasure": 1797290222483,
-    "Abyss/ancient-rib": 1797290222483
+    "Fragments/kulemaks-invitation": 1797293822510,
+    "Ritual/omen-of-sinistral-erasure": 1797293822510,
+    "Abyss/ancient-rib": 1797293822510,
+    "Ritual/omen-of-dextral-annulment": 1797293822510
   }
 }
