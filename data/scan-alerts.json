@@ -1,26 +1,27 @@
 {
   "league": "Conquerors of Wraeclast",
   "buys": {
-    "UncutGems/uncut-support-gem-5": 1797351422836,
+    "UncutGems/uncut-support-gem-5": 1797355022718,
     "Currency/gcp": 1797319022677,
-    "Fragments/kulemaks-invitation": 1797351422836,
+    "Fragments/kulemaks-invitation": 1797355022718,
     "Ritual/omen-of-sinistral-necromancy": 1797326222651,
     "Currency/chance": 1797315423079,
     "Currency/greater-jewellers-orb": 1797315423079,
     "Fragments/faded-crisis-fragment": 1797319022677,
-    "Currency/perfect-chaos-orb": 1797351422836,
-    "Currency/perfect-orb-of-transmutation": 1797351422836,
-    "Breach/reaver-catalyst": 1797351422836,
+    "Currency/perfect-chaos-orb": 1797355022718,
+    "Currency/perfect-orb-of-transmutation": 1797355022718,
+    "Breach/reaver-catalyst": 1797355022718,
     "Ritual/omen-of-bartering": 1797351422836,
-    "Idols/rabbit-idol": 1797347840427,
-    "Idols/idol-of-ralakesh": 1797351422836,
+    "Idols/rabbit-idol": 1797355022718,
+    "Idols/idol-of-ralakesh": 1797355022718,
     "Currency/scrap": 1797322622607,
-    "UncutGems/uncut-skill-gem-19": 1797351422836,
-    "Currency/perfect-orb-of-augmentation": 1797351422836,
+    "UncutGems/uncut-skill-gem-19": 1797355022718,
+    "Currency/perfect-orb-of-augmentation": 1797355022718,
     "Breach/sibilant-catalyst": 1797340622642,
     "Idols/idol-of-sirrius": 1797351422836,
     "Fragments/seviras-second-signet": 1797347840427,
-    "Delirium/concentrated-liquid-fear": 1797351422836,
-    "Runes/masterwork-rune": 1797351422836
+    "Delirium/concentrated-liquid-fear": 1797355022718,
+    "Runes/masterwork-rune": 1797355022718,
+    "LineageSupportGems/kaoms-madness": 1797355022718
   }
 }
