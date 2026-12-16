@@ -1,16 +1,20 @@
 {
   "league": "Conquerors of Wraeclast",
   "buys": {
-    "Idols/rabbit-idol": 1797441422865,
-    "Ritual/omen-of-amelioration": 1797441422865,
-    "Breach/sibilant-catalyst": 1797441422865,
-    "Abyss/preserved-rib": 1797441422865,
-    "Verisium/liquid-verisium": 1797441422865,
-    "Delirium/concentrated-liquid-suffering": 1797441422865,
-    "Expedition/expedition-logbook": 1797441422865,
+    "Idols/rabbit-idol": 1797445022843,
+    "Ritual/omen-of-amelioration": 1797445022843,
+    "Breach/sibilant-catalyst": 1797445022843,
+    "Abyss/preserved-rib": 1797445022843,
+    "Verisium/liquid-verisium": 1797445022843,
+    "Delirium/concentrated-liquid-suffering": 1797445022843,
+    "Expedition/expedition-logbook": 1797445022843,
     "Currency/perfect-orb-of-augmentation": 1797434222587,
-    "UncutGems/uncut-spirit-gem-20": 1797441422865,
-    "Essences/greater-essence-of-opulence": 1797441422865,
-    "Currency/perfect-orb-of-transmutation": 1797441422865
+    "UncutGems/uncut-spirit-gem-20": 1797445022843,
+    "Essences/greater-essence-of-opulence": 1797445022843,
+    "Currency/perfect-orb-of-transmutation": 1797445022843,
+    "SoulCores/soul-core-of-tacati": 1797445022843,
+    "Breach/reaver-catalyst": 1797445022843,
+    "Ritual/omen-of-light": 1797445022843,
+    "SoulCores/soul-core-of-azcapa": 1797445022843
   }
 }
