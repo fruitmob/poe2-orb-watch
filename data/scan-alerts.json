@@ -1,14 +1,12 @@
 {
   "league": "Conquerors of Wraeclast",
   "buys": {
-    "Idols/rabbit-idol": 1797481022514,
     "Ritual/omen-of-amelioration": 1797495422562,
     "Abyss/preserved-rib": 1797495422562,
     "Delirium/concentrated-liquid-suffering": 1797484622522,
     "Currency/perfect-orb-of-augmentation": 1797484622522,
     "UncutGems/uncut-spirit-gem-20": 1797484622522,
-    "Essences/greater-essence-of-opulence": 1797481022514,
-    "Currency/perfect-orb-of-transmutation": 1797520622680,
+    "Currency/perfect-orb-of-transmutation": 1797524222677,
     "Breach/reaver-catalyst": 1797502622646,
     "Ritual/omen-of-light": 1797495422562,
     "Runes/masterwork-rune": 1797520622680,
@@ -22,15 +20,13 @@
     "UncutGems/uncut-skill-gem-20": 1797484622522,
     "LineageSupportGems/zerphis-infamy": 1797495422562,
     "Currency/whetstone": 1797502622646,
-    "Runes/astrids-creativity": 1797495422562,
+    "Runes/astrids-creativity": 1797524222677,
     "Ritual/omen-of-dextral-annulment": 1797484622522,
-    "Ritual/omen-of-sinistral-erasure": 1797481022514,
     "Fragments/weathered-crisis-fragment": 1797517022570,
     "Essences/perfect-essence-of-battle": 1797517022570,
     "Ritual/omen-of-dextral-erasure": 1797499022652,
     "Fragments/ancient-crisis-fragment": 1797484622522,
     "Runes/perfect-iron-rune": 1797484622522,
-    "SoulCores/opilotis-soul-core-of-assault": 1797481022514,
     "Abyss/tecrods-gaze": 1797495422562,
     "Ritual/omen-of-putrefaction": 1797491822851,
     "Fragments/origin-cradle": 1797502622646,
@@ -45,6 +41,6 @@
     "Ritual/omen-of-dextral-exaltation": 1797495422562,
     "Breach/xophs-catalyst": 1797495422562,
     "Fragments/origin-spark": 1797495422562,
-    "Verisium/liquid-verisium": 1797520622680
+    "Verisium/liquid-verisium": 1797524222677
   }
 }
