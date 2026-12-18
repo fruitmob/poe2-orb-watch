@@ -1,12 +1,13 @@
 {
   "league": "Conquerors of Wraeclast",
   "buys": {
-    "Runes/masterwork-rune": 1797567422787,
+    "Runes/masterwork-rune": 1797571022731,
     "Currency/perfect-chaos-orb": 1797549422804,
-    "Verisium/liquid-verisium": 1797567422787,
+    "Verisium/liquid-verisium": 1797571022731,
     "Currency/chance": 1797556622683,
     "Abyss/ancient-jawbone": 1797556622683,
-    "Ritual/omen-of-dextral-erasure": 1797567422787,
-    "Ritual/omen-of-sinistral-erasure": 1797567422787
+    "Ritual/omen-of-dextral-erasure": 1797571022731,
+    "Ritual/omen-of-sinistral-erasure": 1797571022731,
+    "Breach/sibilant-catalyst": 1797571022731
   }
 }
