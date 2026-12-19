@@ -2,17 +2,20 @@
   "league": "Conquerors of Wraeclast",
   "buys": {
     "Runes/masterwork-rune": 1797617822416,
-    "Verisium/liquid-verisium": 1797639422454,
+    "Verisium/liquid-verisium": 1797643022328,
     "Fragments/ancient-crisis-fragment": 1797602516998,
     "Fragments/faded-crisis-fragment": 1797603422316,
     "Currency/vaal-cultivation-orb": 1797617822416,
     "Abyss/ancient-jawbone": 1797617822416,
     "Fragments/kulemaks-invitation": 1797639422454,
     "Abyss/ancient-rib": 1797614222313,
-    "Currency/perfect-chaos-orb": 1797639422454,
-    "Breach/reaver-catalyst": 1797639422454,
-    "Breach/tuls-catalyst": 1797639422454,
+    "Currency/perfect-chaos-orb": 1797643022328,
+    "Breach/reaver-catalyst": 1797643022328,
+    "Breach/tuls-catalyst": 1797643022328,
     "Breach/eshs-catalyst": 1797639422454,
-    "UncutGems/uncut-skill-gem-20": 1797639422454
+    "UncutGems/uncut-skill-gem-20": 1797643022328,
+    "Breach/sibilant-catalyst": 1797643022328,
+    "Breach/xophs-catalyst": 1797643022328,
+    "Delirium/concentrated-liquid-suffering": 1797643022328
   }
 }
